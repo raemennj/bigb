@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Big Book Reader</title>
+    <link rel="stylesheet" href="app.css">
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <div class="title-block">
+        <p class="eyebrow">Open text reader</p>
+        <h1 id="book-title">Big Book Reader</h1>
+      </div>
+
+      <div class="controls">
+        <div class="search">
+          <label for="search-input">Find</label>
+          <input id="search-input" type="search" placeholder="Search this page">
+          <button id="clear-search" type="button" title="Clear search">Clear</button>
+        </div>
+        <div class="font-controls">
+          <button id="font-down" type="button" aria-label="Smaller text">A-</button>
+          <button id="font-up" type="button" aria-label="Larger text">A+</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="toc">
+        <div class="toc-header">
+          <h2>Contents</h2>
+          <p id="toc-meta">Loading...</p>
+        </div>
+        <div id="toc-list" class="toc-list" role="list"></div>
+      </aside>
+
+      <section class="reader">
+        <div class="page-toolbar">
+          <div>
+            <p class="section-label">Section</p>
+            <h2 id="section-title">Loading</h2>
+          </div>
+          <div class="page-actions">
+            <button id="prev-page" type="button">Prev</button>
+            <span id="page-indicator">Page --</span>
+            <button id="next-page" type="button">Next</button>
+          </div>
+        </div>
+
+        <article id="page-content" class="page-content" aria-live="polite">
+          <p class="loading">Loading book...</p>
+        </article>
+
+        <div id="file-loader" class="file-loader" hidden>
+          <p class="file-title">Load JSON from disk</p>
+          <p class="file-hint">
+            If this page is opened directly from disk, the browser blocks the fetch.
+            Select the JSON file to continue.
+          </p>
+          <div class="file-actions">
+            <label class="file-button" for="file-input">Choose JSON file</label>
+            <input id="file-input" class="file-input" type="file" accept=".json,application/json">
+            <span id="file-status" class="file-status"></span>
+          </div>
+        </div>
+
+        <div class="page-footer">
+          <div class="progress">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+          <div class="page-meta">
+            <span id="page-count">0 / 0</span>
+            <span id="match-count"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

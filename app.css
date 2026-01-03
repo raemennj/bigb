@@ -1,0 +1,429 @@
+:root {
+  --bg: #f4efe2;
+  --paper: #fff8eb;
+  --ink: #2a231b;
+  --accent: #cc7b3f;
+  --accent-strong: #8a3f2d;
+  --teal: #2c5d63;
+  --shadow: rgba(16, 10, 5, 0.18);
+  --reader-font-size: 1.05rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Palatino Linotype", "Book Antiqua", Palatino, serif;
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 900px at 20% 10%, #f8f1e3 0%, rgba(248, 241, 227, 0) 60%),
+    radial-gradient(900px 700px at 90% 20%, #ead8c1 0%, rgba(234, 216, 193, 0) 55%),
+    linear-gradient(120deg, #f7efe3 0%, #f3e4d1 50%, #e9d3bf 100%);
+  min-height: 100vh;
+}
+
+.grain {
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px);
+  background-size: 4px 4px, 7px 7px;
+  mix-blend-mode: multiply;
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 2rem 4vw 1.5rem;
+  background: linear-gradient(180deg, rgba(244, 239, 226, 0.95), rgba(244, 239, 226, 0.75) 70%, rgba(244, 239, 226, 0));
+  backdrop-filter: blur(6px);
+}
+
+.title-block {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  font-size: 0.65rem;
+  color: var(--teal);
+}
+
+#book-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  letter-spacing: 0.02em;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 248, 235, 0.75);
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(138, 63, 45, 0.2);
+}
+
+.search label {
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--accent-strong);
+}
+
+.search input {
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.5rem;
+  min-width: 180px;
+  font-size: 0.95rem;
+  color: var(--ink);
+  outline: none;
+}
+
+.search button {
+  border: none;
+  background: var(--accent-strong);
+  color: #fffaf1;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.font-controls {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+
+.font-controls button {
+  border: 1px solid rgba(44, 93, 99, 0.4);
+  background: rgba(44, 93, 99, 0.12);
+  color: var(--teal);
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+  cursor: pointer;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.7fr) minmax(0, 2fr);
+  gap: 2.5rem;
+  padding: 0 4vw 4rem;
+  position: relative;
+  z-index: 2;
+}
+
+.toc {
+  background: rgba(255, 248, 235, 0.92);
+  border-radius: 24px;
+  padding: 1.5rem;
+  box-shadow: 0 30px 60px -50px rgba(42, 35, 27, 0.6);
+  animation: floatIn 0.7s ease;
+}
+
+.toc-header h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.4rem;
+}
+
+#toc-meta {
+  margin: 0 0 1.2rem;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+  font-size: 0.85rem;
+  color: rgba(42, 35, 27, 0.7);
+}
+
+.toc-list {
+  display: grid;
+  gap: 0.75rem;
+  max-height: calc(100vh - 260px);
+  overflow: auto;
+  padding-right: 0.4rem;
+}
+
+.toc-item {
+  display: grid;
+  gap: 0.2rem;
+  text-align: left;
+  border: none;
+  background: rgba(44, 93, 99, 0.08);
+  padding: 0.7rem 0.9rem;
+  border-radius: 16px;
+  cursor: pointer;
+  color: var(--ink);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.toc-item span {
+  font-size: 0.85rem;
+  color: rgba(42, 35, 27, 0.7);
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.toc-item.active {
+  background: linear-gradient(135deg, rgba(204, 123, 63, 0.35), rgba(138, 63, 45, 0.2));
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -18px rgba(138, 63, 45, 0.7);
+}
+
+.reader {
+  background: var(--paper);
+  border-radius: 28px;
+  padding: 2rem clamp(1.4rem, 4vw, 3rem);
+  box-shadow: 0 50px 90px -60px rgba(42, 35, 27, 0.7);
+  animation: floatIn 0.7s ease 0.1s both;
+}
+
+.page-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+
+.section-label {
+  margin: 0 0 0.3rem;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: rgba(42, 35, 27, 0.6);
+}
+
+#section-title {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+}
+
+.page-actions button {
+  border: none;
+  background: var(--accent);
+  color: #fff8eb;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.page-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#page-indicator {
+  font-size: 0.9rem;
+  color: rgba(42, 35, 27, 0.7);
+}
+
+.page-content {
+  margin: 2rem 0 1.5rem;
+  font-size: var(--reader-font-size);
+  line-height: 1.7;
+  font-variant-numeric: lining-nums;
+  min-height: 40vh;
+}
+
+.page-content p {
+  margin: 0 0 1.2rem;
+}
+
+.page-content mark {
+  background: rgba(204, 123, 63, 0.35);
+  padding: 0 0.15em;
+  border-radius: 6px;
+}
+
+.loading {
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  color: rgba(42, 35, 27, 0.6);
+}
+
+.file-loader {
+  margin-top: 1.4rem;
+  padding: 1.1rem 1.3rem;
+  border-radius: 20px;
+  border: 1px dashed rgba(44, 93, 99, 0.35);
+  background: rgba(44, 93, 99, 0.08);
+  display: grid;
+  gap: 0.6rem;
+}
+
+.file-loader[hidden] {
+  display: none;
+}
+
+.file-title {
+  margin: 0;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--teal);
+}
+
+.file-hint {
+  margin: 0;
+  font-size: 0.95rem;
+  color: rgba(42, 35, 27, 0.7);
+}
+
+.file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+}
+
+.file-button {
+  background: var(--teal);
+  color: #fff8eb;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+}
+
+.file-input {
+  position: absolute;
+  left: -9999px;
+}
+
+.file-status {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgba(42, 35, 27, 0.6);
+}
+
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: "Gill Sans", "Trebuchet MS", sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+}
+
+.progress {
+  flex: 1 1 220px;
+  height: 6px;
+  background: rgba(44, 93, 99, 0.18);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--teal), var(--accent));
+  width: 0;
+  transition: width 0.35s ease;
+}
+
+.page-meta {
+  display: flex;
+  gap: 1rem;
+}
+
+.page-content.fade {
+  animation: pageFade 0.25s ease;
+}
+
+@keyframes floatIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pageFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .toc {
+    max-height: none;
+  }
+
+  .page-content {
+    min-height: 30vh;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    padding: 1.5rem 6vw 1rem;
+  }
+
+  .search input {
+    min-width: 120px;
+  }
+
+  .reader {
+    padding: 1.6rem 1.4rem;
+  }
+}
