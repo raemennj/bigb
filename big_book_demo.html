@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Big Book — JSON renderer demo</title>
+  <style>
+    /* ------------------------------------------------------------------
+       Theme: warm paper, dark text — close to a printed book.
+       Switch with the toggle in the toolbar.
+    ------------------------------------------------------------------ */
+    :root {
+      --paper:        #f4ecd8;
+      --paper-edge:   #d9cfb6;
+      --ink:          #2b2218;
+      --ink-soft:     #6e5f4b;
+      --accent:       #7a3b1f;
+      --shadow:       0 1px 0 #e7dec7, 0 12px 30px -18px rgba(60,40,15,.45);
+      --rule:         #c8bb9c;
+      --line-height:  1.45;
+    }
+    [data-theme="night"] {
+      --paper:        #1c1816;
+      --paper-edge:   #0f0c0a;
+      --ink:          #e9dcc4;
+      --ink-soft:     #9c8d74;
+      --accent:       #d49a6c;
+      --shadow:       0 0 0 1px #2a241f, 0 18px 30px -18px rgba(0,0,0,.7);
+      --rule:         #3a322a;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: linear-gradient(180deg, var(--paper-edge), color-mix(in srgb, var(--paper-edge) 85%, #000));
+      color: var(--ink);
+      font-family: "Georgia", "New Caledonia", "Iowan Old Style", "Palatino", serif;
+      min-height: 100vh;
+    }
+
+    /* ------------------------------------------------------------------
+       Toolbar
+    ------------------------------------------------------------------ */
+    .toolbar {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; gap: .75rem; align-items: center;
+      padding: .55rem 1rem;
+      background: color-mix(in srgb, var(--paper-edge) 90%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--rule);
+      font: 500 13px/1 ui-sans-serif, system-ui, sans-serif;
+      color: var(--ink);
+    }
+    .toolbar .title {
+      font-family: "Georgia", serif;
+      font-style: italic;
+      font-size: 15px;
+      margin-right: auto;
+      color: var(--ink-soft);
+    }
+    .toolbar input[type="number"] {
+      width: 5rem; padding: .25rem .4rem;
+      font: inherit; color: inherit;
+      background: var(--paper); border: 1px solid var(--rule);
+      border-radius: 4px;
+    }
+    .toolbar button, .toolbar select {
+      font: inherit; color: var(--ink);
+      background: var(--paper); border: 1px solid var(--rule);
+      border-radius: 4px; padding: .3rem .55rem; cursor: pointer;
+    }
+    .toolbar button:hover { background: color-mix(in srgb, var(--paper) 80%, var(--accent)); }
+    .toolbar .meta { color: var(--ink-soft); font-size: 12px; }
+
+    /* ------------------------------------------------------------------
+       Pages
+    ------------------------------------------------------------------ */
+    main {
+      padding: 2rem 1rem 6rem;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 2.5rem;
+    }
+    .page {
+      width: min(100%, 36rem);
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      border-radius: 2px;
+      padding: 3.5rem 3rem 3rem;
+      position: relative;
+      font-size: 17px;
+      line-height: var(--line-height);
+    }
+    .page::before {
+      /* faint tick at the gutter */
+      content: "";
+      position: absolute; top: 1.5rem; bottom: 1.5rem;
+      left: 0; width: 1px;
+      background: linear-gradient(180deg, transparent, var(--rule), transparent);
+      opacity: .35;
+    }
+    .page-folio {
+      position: absolute; top: 1.2rem;
+      font-variant: small-caps; letter-spacing: .04em;
+      color: var(--ink-soft); font-size: 13px;
+    }
+    .page-folio.left  { left: 3rem; }
+    .page-folio.right { right: 3rem; }
+    .page-folio .num { font-variant: tabular-nums; }
+
+    /* ------------------------------------------------------------------
+       Block types
+    ------------------------------------------------------------------ */
+    .block { margin: 0; }
+    .block + .block { margin-top: 0; }
+
+    .block.paragraph,
+    .block.unknown {
+      text-indent: 0;
+      text-align: justify;
+      hyphens: auto;
+    }
+    /* When a paragraph has a measured first-line indent, apply it.
+       Set via inline style from JS based on indent_pt. */
+    .block.paragraph.has-indent { text-indent: 1.5em; }
+    .block.paragraph.no-indent  { text-indent: 0; }
+
+    .block.chapter_title {
+      text-align: center;
+      font-size: 1.5em;
+      font-weight: 700;
+      margin: 2.5rem 0 2rem;
+      letter-spacing: .04em;
+      font-variant: small-caps;
+    }
+    .block.heading {
+      text-align: center;
+      font-variant: small-caps;
+      letter-spacing: .05em;
+      font-weight: 600;
+      margin: 1.5rem 0 1rem;
+    }
+    .block.subheading {
+      text-align: center;
+      font-weight: 700;
+      font-size: 1.05em;
+      margin: 1rem 0 .5rem;
+    }
+    .block.centered {
+      text-align: center;
+      margin: .9rem auto;
+    }
+    .block.blockquote {
+      margin: 1rem 1.5rem;
+      font-style: italic;
+      color: var(--ink-soft);
+    }
+    .block.footnote {
+      font-size: .82em;
+      color: var(--ink-soft);
+      border-top: 1px solid var(--rule);
+      margin-top: 1.5rem;
+      padding-top: .5rem;
+    }
+    .block.ornament {
+      text-align: center;
+      font-family: "Lucida Handwriting", "Apple Chancery", "Park Avenue", cursive;
+      font-size: 2.5em;
+      margin: 1rem 0;
+      color: var(--accent);
+    }
+
+    /* Span styles map straight onto the JSON 'style' key */
+    .s-italic           { font-style: italic; }
+    .s-bold             { font-weight: 700; }
+    .s-bold-italic      { font-weight: 700; font-style: italic; }
+    .s-smallcaps        { font-variant: small-caps; letter-spacing: .03em; }
+    .s-bold-smallcaps   { font-weight: 700; font-variant: small-caps; letter-spacing: .03em; }
+    .s-script           { font-family: "Lucida Handwriting", "Park Avenue", cursive; color: var(--accent); }
+    .s-sans             { font-family: ui-sans-serif, system-ui, sans-serif; }
+    .s-mono             { font-family: ui-monospace, "Menlo", monospace; font-size: .9em; }
+
+    /* Drop cap: a span we recognize as oversized (≥ 2× the surrounding text) */
+    .drop-cap {
+      float: left;
+      font-size: 3.4em;
+      line-height: .85;
+      padding: .05em .12em 0 0;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .empty {
+      padding: 3rem;
+      text-align: center;
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+    .error {
+      color: #b03020;
+      padding: 2rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <span class="title">Big Book — JSON renderer</span>
+    <label>Page (PDF idx)
+      <input type="number" id="page-input" min="0" value="20" />
+    </label>
+    <button id="prev">‹ Prev</button>
+    <button id="next">Next ›</button>
+    <label>Show
+      <select id="span-count">
+        <option value="1">1 page</option>
+        <option value="3" selected>3 pages</option>
+        <option value="10">10 pages</option>
+      </select>
+    </label>
+    <button id="theme-toggle">🌙 Night</button>
+    <span class="meta" id="meta"></span>
+  </div>
+
+  <main id="reader">
+    <div class="empty">Loading <code>big_book.json</code>…</div>
+  </main>
+
+  <script>
+    // ------------------------------------------------------------------
+    // Load the JSON. When viewing this file via file:// the fetch will
+    // fail in some browsers — falling back to a friendly message.
+    // ------------------------------------------------------------------
+    const reader = document.getElementById('reader');
+    const pageInput = document.getElementById('page-input');
+    const spanSelect = document.getElementById('span-count');
+    const meta = document.getElementById('meta');
+
+    let DOC = null;
+
+    async function loadDoc() {
+      try {
+        const res = await fetch('big_book.json');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        DOC = await res.json();
+        meta.textContent =
+          DOC.metadata.page_count_total + ' pages · ' +
+          Object.keys(DOC.style_map).length + ' style classes';
+        render();
+      } catch (e) {
+        reader.innerHTML =
+          '<div class="error">Could not load <code>big_book.json</code> ' +
+          '(' + e.message + ').<br>Serve this file with a local web server, e.g.<br>' +
+          '<code style="display:inline-block;margin-top:.5rem">python3 -m http.server</code>' +
+          ' from this folder, then open <code>http://localhost:8000/big_book_demo.html</code>.</div>';
+      }
+    }
+
+    function render() {
+      if (!DOC) return;
+      const start = Math.max(0, Math.min(DOC.pages.length - 1, +pageInput.value || 0));
+      const span = +spanSelect.value;
+      const end = Math.min(DOC.pages.length, start + span);
+
+      reader.innerHTML = '';
+      for (let i = start; i < end; i++) {
+        reader.appendChild(renderPage(DOC.pages[i], i));
+      }
+    }
+
+    function renderPage(page, pdfIdx) {
+      const el = document.createElement('article');
+      el.className = 'page';
+      el.dataset.pdfIndex = pdfIdx;
+
+      // Folio in upper corner — alternate by page parity for mirror margins
+      const folioEl = document.createElement('div');
+      folioEl.className = 'page-folio ' + (pdfIdx % 2 === 0 ? 'right' : 'left');
+      folioEl.innerHTML =
+        '<span class="num">' + (page.printed_page || ('—')) + '</span>' +
+        '<span class="meta" style="margin-left:.5em;font-size:.85em">' +
+        '[pdf ' + pdfIdx + ']</span>';
+      el.appendChild(folioEl);
+
+      // Skip blocks the user-visible folio already represents — we keep
+      // running heads (chapter titles) but suppress the duplicate page
+      // numbers since we render them in our own UI furniture.
+      const blocks = page.blocks.filter(b => b.type !== 'page_number');
+
+      // Detect chapter-title sequences (chapter_title or heading) at top.
+      // We render running-head blocks compactly above the body.
+      const heads = [];
+      const body = [];
+      let inHead = true;
+      for (const b of blocks) {
+        if (inHead && b.type === 'running_head') {
+          heads.push(b);
+        } else {
+          inHead = false;
+          body.push(b);
+        }
+      }
+
+      if (heads.length) {
+        const h = document.createElement('header');
+        h.style.cssText =
+          'text-align:center;font-variant:small-caps;letter-spacing:.06em;' +
+          'color:var(--ink-soft);font-size:.85em;margin:-1rem 0 1.5rem;' +
+          'padding-bottom:.5rem;border-bottom:1px solid var(--rule)';
+        h.textContent = heads.map(b => blockText(b).trim()).join(' · ');
+        el.appendChild(h);
+      }
+
+      for (const block of body) {
+        el.appendChild(renderBlock(block));
+      }
+
+      return el;
+    }
+
+    function blockText(block) {
+      return block.lines
+        .map(ln => ln.spans.map(s => s.text).join(''))
+        .join(' ');
+    }
+
+    function renderBlock(block) {
+      const el = document.createElement('div');
+      el.className = 'block ' + (block.type || 'unknown');
+
+      // Indent class — paragraphs only honor indent_pt
+      if (block.type === 'paragraph') {
+        if (block.indent_pt && block.indent_pt > 5) {
+          el.classList.add('has-indent');
+        } else {
+          el.classList.add('no-indent');
+        }
+      }
+
+      // Apply alignment if non-default
+      if (block.alignment && block.alignment !== 'left' &&
+          block.type !== 'centered' && block.type !== 'chapter_title' &&
+          block.type !== 'heading') {
+        el.style.textAlign = block.alignment;
+      }
+
+      // Render each line; preserve line breaks for verse/poetry, collapse
+      // them inside justified paragraphs.
+      const isVerseLike = block.alignment === 'left' && block.lines.every(
+        ln => ln.spans.reduce((n, s) => n + s.text.length, 0) < 50);
+
+      for (let i = 0; i < block.lines.length; i++) {
+        const line = block.lines[i];
+        for (const span of line.spans) {
+          const s = document.createElement('span');
+          s.className = spanClass(span.style);
+          // Detect drop-cap: oversized first character
+          if (i === 0 && block.lines.length === 1 &&
+              span.size_pt && span.size_pt > 30) {
+            s.classList.add('drop-cap');
+          }
+          s.textContent = span.text;
+          el.appendChild(s);
+        }
+        // Line-end: hard break for short verse lines, otherwise a space
+        if (i < block.lines.length - 1) {
+          if (isVerseLike || block.type === 'centered' ||
+              block.type === 'chapter_title') {
+            el.appendChild(document.createElement('br'));
+          } else {
+            el.appendChild(document.createTextNode(' '));
+          }
+        }
+      }
+      return el;
+    }
+
+    function spanClass(style) {
+      // Map JSON style key → CSS class. 'body' has no class (default text).
+      if (!style || style === 'body') return '';
+      return 's-' + style.replace(/_/g, '-');
+    }
+
+    // ------------------------------------------------------------------
+    // Wire up the toolbar
+    // ------------------------------------------------------------------
+    document.getElementById('prev').onclick = () => {
+      pageInput.value = Math.max(0, +pageInput.value - +spanSelect.value);
+      render();
+    };
+    document.getElementById('next').onclick = () => {
+      pageInput.value = Math.min(
+        (DOC?.pages.length ?? 1) - 1,
+        +pageInput.value + +spanSelect.value
+      );
+      render();
+    };
+    pageInput.oninput = render;
+    spanSelect.onchange = render;
+
+    document.getElementById('theme-toggle').onclick = (e) => {
+      const cur = document.documentElement.dataset.theme;
+      if (cur === 'night') {
+        delete document.documentElement.dataset.theme;
+        e.target.textContent = '🌙 Night';
+      } else {
+        document.documentElement.dataset.theme = 'night';
+        e.target.textContent = '☀ Day';
+      }
+    };
+
+    loadDoc();
+  </script>
+</body>
+</html>
